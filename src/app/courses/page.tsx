@@ -4,9 +4,18 @@ import PageWrapper from '@/components/layout/PageWrapper'
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
+import Link from 'next/link';
+import PageHeroBanner from '@/components/ui/PageHeroBanner';
+import ImageScrollGallery from '@/components/ui/ImageScrollGallery';
+import PromoStripBanner from '@/components/ui/PromoStripBanner';
+import HorizontalCarouselSection from '@/components/ui/HorizontalCarouselSection';
+import { coursesMedia } from '@/config/site-media';
+import { adultCourseCover, isAdultTitleKey } from '@/config/adult-course-media';
 import { BookOpen, Briefcase, Award, Users, ArrowRight, Baby, Smile } from 'lucide-react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
+import Image from 'next/image';
+import { isKidsTitleKey, kidsCourseCover } from '@/config/kids-course-media';
 
 // Types
 type CourseType = 'group' | 'individual' | 'both';
@@ -24,6 +33,8 @@ interface CourseConfig {
   descKey: keyof typeof translations.fr.courses;
   featured?: boolean;
   category: CourseCategory;
+  /** Liens vers pages détaillées (petite enfance). */
+  detailPath?: string;
 }
 
 // Import translations type for proper typing
@@ -106,6 +117,7 @@ const KIDS_PROGRAMS: CourseConfig[] = [
     titleKey: 'nursery_title',
     descKey: 'nursery_desc',
     category: 'kids',
+    detailPath: '/programmes/creche',
   },
   {
     icon: '🎨',
@@ -118,6 +130,7 @@ const KIDS_PROGRAMS: CourseConfig[] = [
     titleKey: 'daycare_title',
     descKey: 'daycare_desc',
     category: 'kids',
+    detailPath: '/programmes/garderie',
   },
   {
     icon: '🌱',
@@ -130,6 +143,7 @@ const KIDS_PROGRAMS: CourseConfig[] = [
     titleKey: 'preschool_title',
     descKey: 'preschool_desc',
     category: 'kids',
+    detailPath: '/programmes/prescolaire',
   },
   {
     icon: '🌟',
@@ -145,14 +159,21 @@ const KIDS_PROGRAMS: CourseConfig[] = [
   },
 ];
 
-// All courses combined
-const ALL_COURSES = [...ADULT_PROGRAMS, ...KIDS_PROGRAMS];
-
 function CourseCard({ course, index }: { course: CourseConfig; index: number }) {
   const { locale } = useLanguage();
   const t = useTranslation(locale);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-80px' });
+  const kidsCover =
+    course.category === 'kids' && isKidsTitleKey(course.titleKey) ? kidsCourseCover[course.titleKey] : null;
+  const adultCov =
+    course.category === 'adult' && isAdultTitleKey(course.titleKey) ? adultCourseCover[course.titleKey] : null;
+  const cover = kidsCover
+    ? { src: kidsCover.src, alt: locale === 'fr' ? kidsCover.altFr : kidsCover.altEn }
+    : adultCov
+      ? { src: adultCov.src, alt: locale === 'fr' ? adultCov.altFr : adultCov.altEn }
+      : null;
+  const coverAlt = cover?.alt ?? '';
 
   return (
     <motion.div
@@ -160,7 +181,7 @@ function CourseCard({ course, index }: { course: CourseConfig; index: number }) 
       initial={{ opacity: 0, y: 40 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ delay: index * 0.1, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={`card-hover relative rounded-2xl p-6 flex flex-col group ${course.featured ? 'ring-1' : ''}`}
+      className={`card-hover relative rounded-2xl flex flex-col group overflow-hidden ${course.featured ? 'ring-1' : ''}`}
       style={{
         backgroundColor: 'var(--bg-card)',
         border: `1px solid ${course.featured ? course.accentColor + '60' : 'var(--border)'}`,
@@ -170,10 +191,27 @@ function CourseCard({ course, index }: { course: CourseConfig; index: number }) 
         borderColor: course.featured ? course.accentColor : undefined,
       }}
     >
+      {cover && (
+        <div className="relative w-full h-44 shrink-0">
+          <Image
+            src={cover.src}
+            alt={coverAlt}
+            fill
+            className="object-cover"
+            sizes="(max-width: 640px) 100vw, 380px"
+          />
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"
+            aria-hidden
+          />
+        </div>
+      )}
+
+      <div className={`relative p-6 flex flex-col flex-1 ${cover ? '' : ''}`}>
       {/* Featured badge */}
       {course.featured && (
         <div
-          className="absolute -top-3 left-6 px-3 py-1 rounded-full text-xs font-semibold font-body text-white"
+          className={`absolute ${cover ? 'top-4' : '-top-3'} left-6 px-3 py-1 rounded-full text-xs font-semibold font-body text-white z-10`}
           style={{ backgroundColor: course.accentColor }}
         >
           ⭐ {locale === 'fr' ? 'Populaire' : 'Popular'}
@@ -224,13 +262,26 @@ function CourseCard({ course, index }: { course: CourseConfig; index: number }) 
       </div>
 
       {/* CTA */}
-      <button
-        className="flex items-center gap-2 text-sm font-semibold font-body transition-all group-hover:gap-3"
-        style={{ color: course.accentColor }}
-      >
-        {t.courses.learn_more}
-        <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-      </button>
+      {course.detailPath ? (
+        <Link
+          href={course.detailPath}
+          className="flex items-center gap-2 text-sm font-semibold font-body transition-all group-hover:gap-3"
+          style={{ color: course.accentColor }}
+        >
+          {t.courses.learn_more}
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      ) : (
+        <Link
+          href="/contact"
+          className="flex items-center gap-2 text-sm font-semibold font-body transition-all group-hover:gap-3"
+          style={{ color: course.accentColor }}
+        >
+          {t.courses.learn_more}
+          <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        </Link>
+      )}
+      </div>
     </motion.div>
   );
 }
@@ -287,19 +338,47 @@ function CoursesSection({
 export default function Courses() {
   const { locale } = useLanguage();
   const t = useTranslation(locale);
+  const cp = t.coursesPage;
   const titleRef = useRef(null);
   const titleInView = useInView(titleRef, { once: true });
 
   return (
     <PageWrapper>
+      <PageHeroBanner
+        badge={cp.heroBadge}
+        title={cp.heroTitle}
+        subtitle={cp.heroSubtitle}
+        stats={[
+          { value: t.hero.stat1_value, label: t.hero.stat1_label },
+          { value: t.hero.stat2_value, label: t.hero.stat2_label },
+          { value: t.hero.stat3_value, label: t.hero.stat3_label },
+          { value: String(ADULT_PROGRAMS.length + KIDS_PROGRAMS.length), label: cp.stat_programs },
+        ]}
+        primaryCta={{ label: cp.ctaPrimary, href: '/contact' }}
+        secondaryCta={{ label: cp.ctaSecondary, href: '/contact' }}
+        heroImage={{
+          src: coursesMedia.hero.src,
+          alt: locale === 'fr' ? coursesMedia.hero.alt.fr : coursesMedia.hero.alt.en,
+        }}
+      />
+
       <section
         id="formations"
-        className="py-24 lg:py-32"
+        className="py-16 lg:py-24"
         style={{ backgroundColor: 'var(--bg-secondary)' }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Section header */}
-          <div className="text-center mb-16" ref={titleRef}>
+          <div className="mb-12 max-w-4xl mx-auto">
+            <PromoStripBanner
+              text={cp.midBannerText}
+              ctaLabel={cp.midBannerCta}
+              href="/contact"
+              accent="gold"
+            />
+          </div>
+
+          {/* Section header (liste) */}
+          <div className="text-center mb-14" ref={titleRef}>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={titleInView ? { opacity: 1, y: 0 } : {}}
@@ -335,7 +414,6 @@ export default function Courses() {
               {t.courses.subtitle}
             </motion.p>
 
-            {/* Gold divider */}
             <motion.div
               initial={{ scaleX: 0 }}
               animate={titleInView ? { scaleX: 1 } : {}}
@@ -345,21 +423,35 @@ export default function Courses() {
             />
           </div>
 
-          {/* Adult Programs Section */}
-          <CoursesSection 
-            courses={ADULT_PROGRAMS} 
+          <CoursesSection
+            courses={ADULT_PROGRAMS}
             categoryKey="adult_programs"
             index={0}
           />
 
-          {/* Kids Programs Section */}
-          <CoursesSection 
-            courses={KIDS_PROGRAMS} 
-            categoryKey="kids_programs"
-            index={1}
-          />
+          <HorizontalCarouselSection
+            title={cp.kidsCarouselTitle}
+            subtitle={cp.kidsCarouselSubtitle}
+          >
+            {KIDS_PROGRAMS.map((course, courseIndex) => (
+              <div
+                key={`kid-${courseIndex}`}
+                className="min-w-[min(100%,340px)] sm:min-w-[360px] max-w-[400px] flex-shrink-0 snap-center"
+              >
+                <CourseCard course={course} index={courseIndex} />
+              </div>
+            ))}
+          </HorizontalCarouselSection>
         </div>
       </section>
+
+      <ImageScrollGallery
+        items={coursesMedia.gallery}
+        locale={locale}
+        title={cp.galleryTitle}
+        subtitle={cp.gallerySubtitle}
+        footerNote={cp.galleryPhotoNote}
+      />
     </PageWrapper>
   )
 }

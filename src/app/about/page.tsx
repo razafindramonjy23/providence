@@ -1,7 +1,9 @@
 'use client';
 
 import PageWrapper from '@/components/layout/PageWrapper'
+import { aboutMedia } from '@/config/site-media';
 import { motion, useInView } from 'framer-motion';
+import Image from 'next/image';
 import { useRef } from 'react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
@@ -92,14 +94,28 @@ export default function About() {
             >
               {/* Main visual card */}
               <div
-                className="relative rounded-3xl p-8 overflow-hidden"
+                className="relative rounded-3xl overflow-hidden"
                 style={{
-                  backgroundColor: 'var(--navy)',
                   minHeight: '400px',
                 }}
               >
+                <Image
+                  src={aboutMedia.story.src}
+                  alt={locale === 'fr' ? aboutMedia.story.alt.fr : aboutMedia.story.alt.en}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 560px"
+                />
+                <div
+                  className="absolute inset-0 z-[1]"
+                  style={{
+                    background:
+                      'linear-gradient(135deg, color-mix(in srgb, var(--navy) 92%, transparent) 0%, color-mix(in srgb, var(--navy) 78%, transparent) 45%, color-mix(in srgb, var(--navy) 65%, transparent) 100%)',
+                  }}
+                />
+
                 {/* American flag stripe decoration */}
-                <div className="absolute top-0 right-0 w-3 h-full flex flex-col">
+                <div className="absolute top-0 right-0 w-3 h-full flex flex-col z-[2]">
                   {[...Array(7)].map((_, i) => (
                     <div
                       key={i}
@@ -111,7 +127,7 @@ export default function About() {
 
                 {/* Stars canton */}
                 <div
-                  className="absolute top-0 right-3 w-12 h-28 flex flex-wrap gap-1 p-2 items-center justify-center"
+                  className="absolute top-0 right-3 w-12 h-28 flex flex-wrap gap-1 p-2 items-center justify-center z-[2]"
                   style={{ backgroundColor: '#3C3B6E' }}
                 >
                   {[...Array(15)].map((_, i) => (
@@ -126,7 +142,7 @@ export default function About() {
                 </div>
 
                 {/* Content */}
-                <div className="relative z-10">
+                <div className="relative z-10 p-8">
                   <p className="font-display text-5xl font-bold text-white mb-2">
                     The
                   </p>

@@ -1,11 +1,13 @@
 'use client';
 
 import PageWrapper from '@/components/layout/PageWrapper'
+import { testimonialsMedia } from '@/config/site-media';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
+import Image from 'next/image';
 
 const testimonialsFr = [
   {
@@ -20,7 +22,7 @@ const testimonialsFr = [
     role: 'Étudiante, Université d\'Antananarivo',
     avatar: 'MR',
     rating: 5,
-    text: 'J\'ai obtenu un IELTS 7.5 après seulement 3 mois de préparation avec AmeriSpeak. Les professeurs sont extraordinaires et très disponibles.',
+    text: 'J\'ai obtenu un IELTS 7.5 après seulement 3 mois de préparation avec Providence Academy. Les professeurs sont extraordinaires et très disponibles.',
   },
   {
     name: 'Jean-Pierre Razafy',
@@ -44,14 +46,14 @@ const testimonialsEn = [
     role: 'Sales Director, BNI Madagascar',
     avatar: 'RA',
     rating: 5,
-    text: 'Thanks to AmeriSpeak, I landed an international position. The communicative method gave me real confidence during English negotiations.',
+    text: 'Thanks to Providence Academy, I landed an international position. The communicative method gave me real confidence during English negotiations.',
   },
   {
     name: 'Mialy Rakotondrabe',
     role: 'Student, University of Antananarivo',
     avatar: 'MR',
     rating: 5,
-    text: 'I achieved an IELTS 7.5 after just 3 months of preparation with AmeriSpeak. The teachers are extraordinary and very available.',
+    text: 'I achieved an IELTS 7.5 after just 3 months of preparation with Providence Academy. The teachers are extraordinary and very available.',
   },
   {
     name: 'Jean-Pierre Razafy',
@@ -99,6 +101,27 @@ export default function Testimonials() {
         ref={ref}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.65 }}
+            className="relative mb-12 h-44 sm:h-52 lg:h-60 rounded-3xl overflow-hidden border"
+            style={{ borderColor: 'var(--border)', boxShadow: 'var(--shadow)' }}
+          >
+            <Image
+              src={testimonialsMedia.header.src}
+              alt={locale === 'fr' ? testimonialsMedia.header.alt.fr : testimonialsMedia.header.alt.en}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 1152px"
+              priority
+            />
+            <div
+              className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/55 via-black/20 to-transparent"
+              aria-hidden
+            />
+          </motion.div>
+
           {/* Header */}
           <div className="text-center mb-16">
             <motion.div

@@ -36,11 +36,11 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-10 h-10 rounded-xl bg-gold/20 flex items-center justify-center">
-                <span className="font-display font-bold text-xl text-gold">A</span>
+                <span className="font-display font-bold text-xl text-gold">P</span>
               </div>
               <div>
                 <span className="font-display font-bold text-xl text-white">
-                  Ameri<span className="text-gold">Speak</span>
+                  Providence <span className="text-gold">Academy</span>
                 </span>
                 <p className="text-[9px] uppercase tracking-[0.2em] text-white/40">English School</p>
               </div>
@@ -97,7 +97,7 @@ export default function Footer() {
               {[
                 '📍 Antananarivo, Madagascar',
                 '📞 +261 34 00 000 00',
-                '✉️ contact@amerispeak.mg',
+                '✉️ contact@providenceacademy.mg',
                 '🕐 Lun–Sam 8h–18h',
               ].map((item, i) => (
                 <li key={i} className="font-body text-sm text-white/60">{item}</li>
@@ -112,7 +112,7 @@ export default function Footer() {
           style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}
         >
           <p className="font-body text-xs text-white/40">
-            © {year} Providence_Academy. {t.footer.rights}
+            © {year} Providence Academy. {t.footer.rights}
           </p>
           <p className="font-body text-xs text-white/30">
             🇲🇬 Made in Madagascar · Powered by Zaika

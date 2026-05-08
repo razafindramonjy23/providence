@@ -4,9 +4,10 @@ import { LanguageProvider } from '@/lib/language-context'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'AmeriSpeak | École d\'Anglais à Madagascar',
-  description: 'École d\'anglais certifiée à Antananarivo. Formations débutant, intermédiaire, avancé, business et IELTS.',
-  keywords: 'anglais, école, madagascar, formation, IELTS, TOEFL, business english',
+  title: 'Providence Academy | École d\'anglais — Antananarivo',
+  description:
+    'École d\'anglais et programmes bilingues à Antananarivo. Formations adultes, certifications et petite enfance.',
+  keywords: 'anglais, école, Madagascar, formation, IELTS, TOEFL, business english, Providence Academy',
 }
 
 export default function RootLayout({

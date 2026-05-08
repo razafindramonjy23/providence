@@ -1,11 +1,13 @@
 'use client';
 
 import PageWrapper from '@/components/layout/PageWrapper'
+import { contactMedia } from '@/config/site-media';
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { MapPin, Clock, Phone, Mail, Send, CheckCircle } from 'lucide-react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
+import Image from 'next/image';
 
 export default function Contact() {
   const { locale } = useLanguage();
@@ -94,6 +96,36 @@ export default function Contact() {
             />
           </div>
 
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ delay: 0.15, duration: 0.6 }}
+            className="relative mb-10 h-44 sm:h-52 rounded-3xl overflow-hidden border"
+            style={{ borderColor: 'var(--border)', boxShadow: 'var(--shadow)' }}
+          >
+            <Image
+              src={contactMedia.banner.src}
+              alt={locale === 'fr' ? contactMedia.banner.alt.fr : contactMedia.banner.alt.en}
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 1152px"
+            />
+            <div
+              className="absolute inset-0 pointer-events-none bg-gradient-to-r from-black/50 via-black/20 to-transparent"
+              aria-hidden
+            />
+            <div className="absolute bottom-4 left-6 right-6 z-10">
+              <p className="font-display text-lg sm:text-xl font-bold text-white drop-shadow-sm">
+                {locale === 'fr' ? 'Parlons de votre projet' : "Let's discuss your goals"}
+              </p>
+              <p className="font-body text-sm text-white/90 mt-1 max-w-xl">
+                {locale === 'fr'
+                  ? 'Une question sur les formations ou la petite enfance ? Nous répondons rapidement.'
+                  : 'Questions about adult courses or early years? We reply promptly.'}
+              </p>
+            </div>
+          </motion.div>
+
           <div className="grid lg:grid-cols-5 gap-10">
             {/* Left info */}
             <motion.div
@@ -129,7 +161,7 @@ export default function Contact() {
                   { icon: MapPin, text: t.contact.address },
                   { icon: Clock, text: t.contact.hours },
                   { icon: Phone, text: '+261 34 00 000 00' },
-                  { icon: Mail, text: 'contact@amerispeak.mg' },
+                  { icon: Mail, text: 'contact@providenceacademy.mg' },
                 ].map(({ icon: Icon, text }, i) => (
                   <div key={i} className="flex items-center gap-3 mb-4 last:mb-0">
                     <div

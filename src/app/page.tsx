@@ -1,10 +1,13 @@
 'use client';
 
 import PageWrapper from '@/components/layout/PageWrapper'
+import ImageScrollGallery from '@/components/ui/ImageScrollGallery';
+import { homeMedia } from '@/config/site-media';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
+import Image from 'next/image';
 import { useState } from 'react';
 
 const fadeUp = {
@@ -286,106 +289,118 @@ export default function Home() {
                   </div>
                 ))}
               </motion.div>
+
+              {/* Mobile hero photo */}
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="relative lg:hidden mt-10 h-[min(52vw,280px)] rounded-3xl overflow-hidden border shadow-xl"
+                style={{ borderColor: 'var(--border)', boxShadow: '0 24px 60px rgba(20, 41, 71, 0.12)' }}
+              >
+                <Image
+                  src={homeMedia.hero.src}
+                  alt={locale === 'fr' ? homeMedia.hero.alt.fr : homeMedia.hero.alt.en}
+                  fill
+                  className="object-cover"
+                  sizes="100vw"
+                  priority
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none"
+                  aria-hidden
+                />
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
+                  <div>
+                    <p className="font-display text-lg font-bold text-white drop-shadow-sm">
+                      Providence Academy
+                    </p>
+                    <p className="font-body text-xs text-white/85">Antananarivo</p>
+                  </div>
+                  <div className="flex gap-1 shrink-0">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} size={12} fill="var(--gold)" className="text-gold drop-shadow" />
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
             </div>
 
-            {/* Right visual */}
+            {/* Right visual — photo hero desktop */}
             <motion.div
               initial={{ opacity: 0, x: 60 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
               className="relative hidden lg:flex items-center justify-center"
             >
-              {/* Main card */}
               <div
-                className="relative w-full max-w-md rounded-3xl p-8 shadow-2xl"
+                className="relative w-full max-w-md h-[min(72vh,540px)] rounded-3xl overflow-hidden shadow-2xl border"
                 style={{
-                  backgroundColor: 'var(--bg-card)',
-                  border: '1px solid var(--border)',
+                  borderColor: 'var(--border)',
                   boxShadow: '0 32px 80px rgba(20, 41, 71, 0.15)',
                 }}
               >
-                {/* US flag colors stripe */}
-                <div className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl overflow-hidden flex">
-                  <div className="flex-1 bg-red-600" />
-                  <div className="flex-1" style={{ backgroundColor: 'var(--bg-card)' }} />
+                <div className="absolute top-0 left-0 right-0 h-1 z-20 flex rounded-t-3xl overflow-hidden">
+                  <div className="flex-1" style={{ backgroundColor: 'var(--gold)' }} />
                   <div className="flex-1" style={{ backgroundColor: 'var(--navy)' }} />
+                  <div className="flex-1 bg-white/90" />
                 </div>
+                <Image
+                  src={homeMedia.hero.src}
+                  alt={locale === 'fr' ? homeMedia.hero.alt.fr : homeMedia.hero.alt.en}
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 0px, 1000px"
+                  priority
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent pointer-events-none"
+                  aria-hidden
+                />
 
-                {/* Floating elements */}
                 <motion.div
                   animate={{ y: [-5, 5, -5] }}
                   transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                  className="absolute -top-5 -right-5 px-3 py-2 rounded-xl text-sm font-semibold shadow-lg"
+                  className="absolute top-8 right-6 z-10 px-3 py-2 rounded-xl text-sm font-semibold shadow-lg"
                   style={{
                     backgroundColor: 'var(--gold)',
                     color: 'white',
                   }}
                 >
-                  🇺🇸 B2 Level
+                  B2 {locale === 'fr' ? 'Objectif' : 'track'}
                 </motion.div>
                 <motion.div
                   animate={{ y: [5, -5, 5] }}
                   transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-                  className="absolute -bottom-5 -left-5 px-3 py-2 rounded-xl text-sm font-semibold shadow-lg"
+                  className="absolute top-24 left-6 z-10 px-3 py-2 rounded-xl text-sm font-semibold shadow-lg"
                   style={{
-                    backgroundColor: 'var(--bg-secondary)',
+                    backgroundColor: 'var(--bg-card)',
                     border: '1px solid var(--border)',
                     color: 'var(--text-primary)',
                   }}
                 >
-                  ✓ IELTS Ready
+                  IELTS / TOEFL
                 </motion.div>
 
-                {/* Content inside card */}
-                <div className="text-center mb-6">
+                <div className="absolute bottom-0 left-0 right-0 z-10 p-8 pt-16">
                   <div
-                    className="w-20 h-20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl"
-                    style={{ backgroundColor: 'rgba(173, 145, 45, 0.1)' }}
+                    className="rounded-2xl p-5 backdrop-blur-md border"
+                    style={{
+                      backgroundColor: 'rgba(20, 41, 71, 0.55)',
+                      borderColor: 'rgba(255,255,255,0.12)',
+                    }}
                   >
-                    🎓
-                  </div>
-                  <h3 className="font-display text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>
-                    {locale === 'fr' ? 'Cours du jour' : "Today's Class"}
-                  </h3>
-                  <p className="font-body text-sm" style={{ color: 'var(--text-muted)' }}>
-                    {locale === 'fr' ? 'Anglais des Affaires — Niveau B2' : 'Business English — B2 Level'}
-                  </p>
-                </div>
-
-                {/* Progress bars */}
-                {['Speaking', 'Writing', 'Listening', 'Reading'].map((skill, i) => (
-                  <div key={skill} className="mb-3">
-                    <div className="flex justify-between mb-1">
-                      <span className="text-xs font-medium font-body" style={{ color: 'var(--text-secondary)' }}>
-                        {skill}
-                      </span>
-                      <span className="text-xs font-mono" style={{ color: 'var(--gold)' }}>
-                        {[78, 85, 92, 80][i]}%
-                      </span>
-                    </div>
-                    <div
-                      className="h-1.5 rounded-full overflow-hidden"
-                      style={{ backgroundColor: 'var(--bg-secondary)' }}
-                    >
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${[78, 85, 92, 80][i]}%` }}
-                        transition={{ delay: 0.8 + i * 0.15, duration: 0.8, ease: 'easeOut' }}
-                        className="h-full rounded-full"
-                        style={{ backgroundColor: 'var(--gold)' }}
-                      />
+                    <p className="font-display text-xl font-bold text-white mb-1">Providence Academy</p>
+                    <p className="font-body text-sm text-white/85 mb-4">
+                      {locale === 'fr' ? 'Cours immersifs & suivi personnalisé' : 'Immersive courses & personal follow-up'}
+                    </p>
+                    <div className="flex items-center gap-1">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} size={14} fill="var(--gold)" className="text-gold" />
+                      ))}
+                      <span className="text-sm font-body ml-2 text-white/90">4.9/5</span>
                     </div>
                   </div>
-                ))}
-
-                {/* Stars */}
-                <div className="flex items-center justify-center gap-1 mt-4">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} fill="var(--gold)" className="text-gold" />
-                  ))}
-                  <span className="text-sm font-body ml-2" style={{ color: 'var(--text-muted)' }}>
-                    4.9/5
-                  </span>
                 </div>
               </div>
             </motion.div>
@@ -417,7 +432,7 @@ export default function Home() {
             </span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'fr' ? 'Pourquoi choisir AmeriSpeak ?' : 'Why choose AmeriSpeak?'}
+            {locale === 'fr' ? 'Pourquoi choisir Providence Academy ?' : 'Why choose Providence Academy?'}
           </h2>
           <p className="font-body text-lg mb-4" style={{ color: 'var(--text-secondary)' }}>
             {locale === 'fr'
@@ -466,6 +481,14 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <ImageScrollGallery
+        items={homeMedia.gallery}
+        locale={locale}
+        title={t.home.galleryTitle}
+        subtitle={t.home.gallerySubtitle}
+        footerNote={t.home.photoNote}
+      />
 
       {/* --- Comment ça marche (Carousel) --- */}
       <section className="py-20" style={{ backgroundColor: 'var(--bg-secondary)' }}>
