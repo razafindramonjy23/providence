@@ -27,6 +27,16 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (mobileOpen) {
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prev;
+      };
+    }
+  }, [mobileOpen]);
+
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/courses', label: t.nav.courses },
@@ -51,7 +61,7 @@ export default function Navbar() {
           boxShadow: scrolled ? 'var(--shadow)' : 'none',
           backdropFilter: scrolled ? 'blur(16px)' : 'none',
         }}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
+        className="fixed top-0 left-0 right-0 z-50 transition-all duration-500 pt-[env(safe-area-inset-top,0px)]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 md:h-20">
@@ -191,9 +201,13 @@ export default function Navbar() {
               </Link>
 
               {/* Mobile hamburger */}
-              <button
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="lg:hidden w-9 h-9 rounded-lg flex items-center justify-center transition-colors"
+                aria-expanded={mobileOpen}
+                aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                className="lg:hidden w-11 h-11 min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center transition-colors touch-manipulation"
                 style={{
                   backgroundColor: 'var(--bg-card)',
                   border: '1px solid var(--border)',
@@ -201,7 +215,7 @@ export default function Navbar() {
                 }}
               >
                 {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
@@ -210,13 +224,27 @@ export default function Navbar() {
       {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <>
+            <motion.button
+              type="button"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[60] lg:hidden bg-black/30 backdrop-blur-[2px]"
+              aria-label="Fermer le menu"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.div
             initial={{ opacity: 0, x: '100%' }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed inset-0 z-40 lg:hidden flex flex-col"
-            style={{ backgroundColor: 'var(--bg-primary)' }}
+            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            className="fixed inset-0 z-[61] lg:hidden flex flex-col shadow-2xl"
+            style={{
+              backgroundColor: 'var(--bg-primary)',
+              paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+            }}
           >
             {/* Mobile header */}
             <div
@@ -251,10 +279,12 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                 >
                   <motion.button
-                    initial={{ opacity: 0, x: 30 }}
+                    type="button"
+                    initial={{ opacity: 0, x: 28 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.08 }}
-                    className="w-full text-left px-5 py-4 rounded-xl text-base font-medium font-body transition-all"
+                    transition={{ delay: i * 0.06, type: 'spring', stiffness: 380, damping: 28 }}
+                    whileTap={{ scale: 0.99 }}
+                    className="w-full text-left px-5 py-4 rounded-xl text-base font-medium font-body transition-all min-h-[52px] touch-manipulation"
                     style={{
                       color: isActive(link.href) ? 'var(--gold)' : 'var(--text-primary)',
                       backgroundColor: isActive(link.href) ? 'var(--bg-card)' : 'transparent',
@@ -274,7 +304,8 @@ export default function Navbar() {
               >
                 <Link href="/contact" onClick={() => setMobileOpen(false)}>
                   <button
-                    className="btn-gold w-full py-4 rounded-xl text-base font-semibold font-body text-white"
+                    type="button"
+                    className="btn-gold w-full py-4 min-h-[52px] rounded-xl text-base font-semibold font-body text-white touch-manipulation"
                   >
                     {t.nav.cta}
                   </button>
@@ -309,6 +340,7 @@ export default function Navbar() {
               </p>
             </div>
           </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

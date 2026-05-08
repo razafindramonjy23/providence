@@ -39,15 +39,16 @@ export default function ImageScrollGallery({ items, locale, title, subtitle, foo
             {footerNote}
           </p>
         )}
-        <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-thin -mx-1 px-1">
+        <div className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scrollbar-thin -mx-1 px-1 scroll-touch-x">
           {items.map((item, i) => (
             <motion.figure
               key={item.src + i}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ delay: i * 0.06 }}
-              className="relative shrink-0 w-[min(100vw-3rem,320px)] sm:w-[360px] snap-center"
+              viewport={{ once: true, margin: '-24px' }}
+              transition={{ delay: i * 0.05, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              whileTap={{ scale: 0.99 }}
+              className="relative shrink-0 w-[min(100vw-2.5rem,320px)] sm:w-[360px] snap-center"
             >
               <div
                 className="relative h-[220px] sm:h-[260px] rounded-2xl overflow-hidden border"

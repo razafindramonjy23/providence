@@ -196,25 +196,38 @@ export default function EarlyYearsProgramPage({ programId }: { programId: EarlyY
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <motion.div
+                className="grid grid-cols-3 gap-2 sm:gap-3"
+                initial="hidden"
+                animate={inView ? 'show' : 'hidden'}
+                variants={{
+                  hidden: {},
+                  show: { transition: { staggerChildren: 0.08, delayChildren: 0.2 } },
+                }}
+              >
                 {copy.heroStats.map((s, i) => (
-                  <div
+                  <motion.div
                     key={i}
-                    className="rounded-2xl p-4 text-center"
+                    variants={{
+                      hidden: { opacity: 0, y: 12 },
+                      show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    className="rounded-2xl p-3 sm:p-4 text-center touch-manipulation"
                     style={{
                       backgroundColor: 'var(--bg-card)',
                       border: '1px solid var(--border)',
                     }}
                   >
-                    <p className="font-display text-lg sm:text-xl font-bold mb-1" style={{ color: 'var(--gold)' }}>
+                    <p className="font-display text-base sm:text-lg md:text-xl font-bold mb-1" style={{ color: 'var(--gold)' }}>
                       {s.value}
                     </p>
-                    <p className="font-body text-[10px] sm:text-xs leading-tight" style={{ color: 'var(--text-muted)' }}>
+                    <p className="font-body text-[9px] sm:text-xs leading-tight" style={{ color: 'var(--text-muted)' }}>
                       {s.label}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
-              </div>
+              </motion.div>
             </motion.aside>
           </div>
 

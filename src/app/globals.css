@@ -36,6 +36,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* Évite le rebond horizontal sur carrousels iOS */
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -44,6 +46,10 @@ body {
   font-family: 'DM Sans', sans-serif;
   transition: background-color 0.3s ease, color 0.3s ease;
   overflow-x: hidden;
+  /* Encoche / barre d’accueil iPhone */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Scrollbar */
@@ -88,13 +94,28 @@ body {
   background-size: 40px 40px;
 }
 
-/* Card hover effect */
+/* Card hover effect — uniquement pointeur fin (pas de « hover collant » au doigt) */
 .card-hover {
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 48px rgba(173, 145, 45, 0.15);
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(173, 145, 45, 0.15);
+  }
+}
+
+/* Cibles tactiles confortables */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Défilement horizontal fluide (galeries) */
+.scroll-touch-x {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
 }
 
 /* American flag stripes subtle bg */

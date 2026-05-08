@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import { easeOut } from '@/lib/motion';
 
 export type PageHeroBannerProps = {
   badge: string;
@@ -112,53 +113,66 @@ export default function PageHeroBanner({
               {subtitle}
             </motion.p>
 
-            <div className="flex flex-wrap gap-4 mb-12">
-              <Link
-                href={primaryCta.href}
-                className="btn-gold inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-semibold font-body text-white"
-              >
-                {primaryCta.label}
-              </Link>
-              {secondaryCta && (
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-12">
+              <motion.div whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
                 <Link
-                  href={secondaryCta.href}
-                  className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-semibold font-body border-2 transition-colors"
-                  style={{
-                    borderColor: 'var(--border)',
-                    color: 'var(--text-primary)',
-                    backgroundColor: 'var(--bg-card)',
-                  }}
+                  href={primaryCta.href}
+                  className="btn-gold inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-semibold font-body text-white w-full sm:w-auto min-h-[48px] touch-manipulation"
                 >
-                  {secondaryCta.label}
+                  {primaryCta.label}
                 </Link>
+              </motion.div>
+              {secondaryCta && (
+                <motion.div whileTap={{ scale: 0.98 }} className="w-full sm:w-auto">
+                  <Link
+                    href={secondaryCta.href}
+                    className="inline-flex items-center justify-center px-7 py-3.5 rounded-2xl text-sm font-semibold font-body border-2 transition-colors w-full sm:w-auto min-h-[48px] touch-manipulation"
+                    style={{
+                      borderColor: 'var(--border)',
+                      color: 'var(--text-primary)',
+                      backgroundColor: 'var(--bg-card)',
+                    }}
+                  >
+                    {secondaryCta.label}
+                  </Link>
+                </motion.div>
               )}
             </div>
           </div>
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.25 }}
+          variants={{
+            hidden: {},
+            show: { transition: { staggerChildren: 0.08, delayChildren: 0.18 } },
+          }}
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         >
           {stats.map((s, i) => (
-            <div
+            <motion.div
               key={i}
-              className="rounded-2xl p-5 text-center lg:text-left"
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: easeOut } },
+              }}
+              whileTap={{ scale: 0.98 }}
+              className="rounded-2xl p-4 sm:p-5 text-center lg:text-left touch-manipulation"
               style={{
                 backgroundColor: 'var(--bg-card)',
                 border: '1px solid var(--border)',
                 boxShadow: 'var(--shadow)',
               }}
             >
-              <p className="font-display text-2xl sm:text-3xl font-bold mb-1" style={{ color: 'var(--gold)' }}>
+              <p className="font-display text-xl sm:text-2xl md:text-3xl font-bold mb-1" style={{ color: 'var(--gold)' }}>
                 {s.value}
               </p>
-              <p className="font-body text-xs sm:text-sm" style={{ color: 'var(--text-muted)' }}>
+              <p className="font-body text-[11px] sm:text-xs md:text-sm leading-snug" style={{ color: 'var(--text-muted)' }}>
                 {s.label}
               </p>
-            </div>
+            </motion.div>
           ))}
         </motion.div>
       </div>

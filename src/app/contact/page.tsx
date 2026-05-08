@@ -27,13 +27,14 @@ export default function Contact() {
     border: '1px solid var(--border)',
     color: 'var(--text-primary)',
     borderRadius: '12px',
-    padding: '12px 16px',
+    padding: '14px 16px',
+    minHeight: '48px',
     width: '100%',
-    fontSize: '14px',
+    fontSize: '16px',
     fontFamily: 'DM Sans, sans-serif',
     outline: 'none',
     transition: 'border-color 0.2s',
-  };
+  } as const;
 
   const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', locale === 'fr' ? 'Je ne sais pas' : "I don't know"];
 
@@ -41,7 +42,7 @@ export default function Contact() {
     <PageWrapper>
       <section
         id="contact"
-        className="py-24 lg:py-32 relative overflow-hidden"
+        className="py-20 sm:py-24 lg:py-32 pb-[max(4rem,env(safe-area-inset-bottom))] relative overflow-hidden"
         style={{ backgroundColor: 'var(--bg-primary)' }}
         ref={ref}
       >

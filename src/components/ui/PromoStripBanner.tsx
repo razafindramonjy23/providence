@@ -36,7 +36,7 @@ export default function PromoStripBanner({ text, ctaLabel, href = '/contact', ac
           />
         ))}
       </div>
-      <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5 px-6 py-6 sm:px-10 sm:py-8">
+      <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-5 px-5 py-6 sm:px-10 sm:py-8">
         <p
           className={`font-body text-base sm:text-lg font-medium max-w-3xl ${
             accent === 'navy' ? 'text-white/95' : 'text-white'
@@ -44,16 +44,18 @@ export default function PromoStripBanner({ text, ctaLabel, href = '/contact', ac
         >
           {text}
         </p>
-        <Link
-          href={href}
-          className={`shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold font-body transition-all hover:gap-3 ${
-            accent === 'navy' ? 'btn-gold text-white' : 'bg-white border border-white/90'
-          }`}
-          style={accent === 'gold' ? { color: 'var(--navy)' } : undefined}
-        >
-          {ctaLabel}
-          <ArrowRight size={16} />
-        </Link>
+        <motion.div whileTap={{ scale: 0.98 }} className="w-full md:w-auto shrink-0">
+          <Link
+            href={href}
+            className={`w-full md:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold font-body transition-all hover:gap-3 touch-manipulation ${
+              accent === 'navy' ? 'btn-gold text-white' : 'bg-white border border-white/90'
+            }`}
+            style={accent === 'gold' ? { color: 'var(--navy)' } : undefined}
+          >
+            {ctaLabel}
+            <ArrowRight size={16} />
+          </Link>
+        </motion.div>
       </div>
     </motion.div>
   );

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
 import { useLanguage } from '@/lib/language-context';
 import { useTranslation } from '@/lib/i18n';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import Image from 'next/image';
 import { useState } from 'react';
 
@@ -22,6 +23,8 @@ const fadeUp = {
 function HowItWorksCarousel({ locale }: { locale: string }) {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(0);
+  const isNarrow = useMediaQuery('(max-width: 639px)');
+  const slide = isNarrow ? 56 : 200;
 
   const steps = locale === 'fr'
     ? [
@@ -43,14 +46,17 @@ function HowItWorksCarousel({ locale }: { locale: string }) {
   };
 
   const variants = {
-    enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
+    enter: (dir: number) => ({ x: dir > 0 ? slide : -slide, opacity: 0 }),
     center: { x: 0, opacity: 1 },
-    exit: (dir: number) => ({ x: dir > 0 ? -200 : 200, opacity: 0 }),
+    exit: (dir: number) => ({ x: dir > 0 ? -slide : slide, opacity: 0 }),
   };
 
   return (
     <div>
-      <div className="relative rounded-3xl overflow-hidden" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', minHeight: '200px' }}>
+      <div
+        className="relative rounded-3xl overflow-hidden min-h-[280px] sm:min-h-[240px]"
+        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}
+      >
         <AnimatePresence custom={direction} mode="wait">
           <motion.div
             key={current}
@@ -59,43 +65,60 @@ function HowItWorksCarousel({ locale }: { locale: string }) {
             initial="enter"
             animate="center"
             exit="exit"
-            transition={{ duration: 0.35, ease: 'easeInOut' }}
-            className="p-8"
+            transition={{ duration: isNarrow ? 0.28 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="p-5 pb-24 sm:p-8 sm:pb-20"
           >
-            <div className="flex gap-6 items-start">
-              <span className="font-display text-5xl font-bold opacity-20" style={{ color: 'var(--gold)' }}>{steps[current].num}</span>
-              <div>
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-start">
+              <span className="font-display text-4xl sm:text-5xl font-bold opacity-20 shrink-0" style={{ color: 'var(--gold)' }}>{steps[current].num}</span>
+              <div className="min-w-0 flex-1">
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-medium mb-3"
                   style={{ backgroundColor: 'rgba(173,145,45,0.1)', color: 'var(--gold)', border: '1px solid rgba(173,145,45,0.3)' }}>
                   {steps[current].tag}
                 </span>
-                <h3 className="font-display text-xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>{steps[current].title}</h3>
-                <p className="font-body text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{steps[current].text}</p>
+                <h3 className="font-display text-lg sm:text-xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>{steps[current].title}</h3>
+                <p className="font-body text-sm sm:text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{steps[current].text}</p>
               </div>
             </div>
           </motion.div>
         </AnimatePresence>
 
         {/* Dots */}
-        <div className="absolute bottom-5 left-8 flex gap-2">
+        <div className="absolute bottom-5 left-5 sm:left-8 flex gap-2">
           {steps.map((_, i) => (
-            <button key={i} onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
-              className="rounded-full transition-all duration-300"
-              style={{ width: i === current ? '20px' : '6px', height: '6px', backgroundColor: i === current ? 'var(--gold)' : 'var(--border)' }} />
+            <button
+              key={i}
+              type="button"
+              onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
+              className="rounded-full transition-all duration-300 touch-manipulation min-w-[44px] min-h-[44px] flex items-center justify-center p-2 -m-2"
+              style={{ width: i === current ? 24 : 10, height: 10, backgroundColor: i === current ? 'var(--gold)' : 'var(--border)' }}
+              aria-label={`Étape ${i + 1}`}
+            />
           ))}
         </div>
 
         {/* Nav */}
-        <div className="absolute bottom-4 right-6 flex gap-2">
-          <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => paginate(-1)}
-            className="w-8 h-8 rounded-full flex items-center justify-center"
-            style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-            <ChevronLeft size={14} />
+        <div className="absolute bottom-4 right-4 sm:right-6 flex gap-2">
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => paginate(-1)}
+            className="w-11 h-11 rounded-full flex items-center justify-center touch-manipulation"
+            style={{ backgroundColor: 'var(--bg-secondary)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+            aria-label="Étape précédente"
+          >
+            <ChevronLeft size={16} />
           </motion.button>
-          <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} onClick={() => paginate(1)}
-            className="w-8 h-8 rounded-full flex items-center justify-center"
-            style={{ backgroundColor: 'var(--gold)', color: 'white' }}>
-            <ChevronRight size={14} />
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => paginate(1)}
+            className="w-11 h-11 rounded-full flex items-center justify-center touch-manipulation"
+            style={{ backgroundColor: 'var(--gold)', color: 'white' }}
+            aria-label="Étape suivante"
+          >
+            <ChevronRight size={16} />
           </motion.button>
         </div>
       </div>
@@ -116,7 +139,7 @@ export default function Home() {
     <PageWrapper>
       <section
         id="accueil"
-        className="relative min-h-screen flex items-center overflow-hidden hero-stripes"
+        className="relative min-h-[100dvh] flex items-center overflow-hidden hero-stripes"
         style={{ backgroundColor: 'var(--bg-primary)' }}
       >
         {/* Background decorations */}
@@ -158,7 +181,7 @@ export default function Home() {
           ))}
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-12 sm:pt-24 sm:pb-16 w-full">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
             {/* Left content */}
             <div>
@@ -231,13 +254,13 @@ export default function Home() {
                 initial="hidden"
                 animate="visible"
                 variants={fadeUp}
-                className="flex flex-col sm:flex-row gap-4 mb-12"
+                className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-12 w-full max-w-lg"
               >
                 <motion.button
                   onClick={() => scrollTo('#contact')}
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  className="btn-gold flex items-center justify-center gap-2 px-7 py-4 rounded-2xl text-base font-semibold font-body text-white"
+                  className="btn-gold flex items-center justify-center gap-2 px-7 py-4 rounded-2xl text-base font-semibold font-body text-white w-full sm:w-auto min-h-[48px] touch-manipulation"
                 >
                   {t.hero.cta_primary}
                   <ArrowRight size={18} />
@@ -246,7 +269,7 @@ export default function Home() {
                   onClick={() => scrollTo('#formations')}
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  className="flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-base font-semibold font-body transition-all"
+                  className="flex items-center justify-center gap-3 px-7 py-4 rounded-2xl text-base font-semibold font-body transition-all w-full sm:w-auto min-h-[48px] touch-manipulation"
                   style={{
                     color: 'var(--text-primary)',
                     border: '2px solid var(--border)',
@@ -269,21 +292,21 @@ export default function Home() {
                 initial="hidden"
                 animate="visible"
                 variants={fadeUp}
-                className="flex flex-wrap gap-6 sm:gap-8"
+                className="flex flex-wrap gap-5 sm:gap-8"
               >
                 {[
                   { value: t.hero.stat1_value, label: t.hero.stat1_label },
                   { value: t.hero.stat2_value, label: t.hero.stat2_label },
                   { value: t.hero.stat3_value, label: t.hero.stat3_label },
                 ].map((stat, i) => (
-                  <div key={i} className="flex flex-col">
+                  <div key={i} className="flex flex-col min-w-0">
                     <span
-                      className="font-display text-3xl font-bold"
+                      className="font-display text-2xl sm:text-3xl font-bold"
                       style={{ color: 'var(--gold)' }}
                     >
                       {stat.value}
                     </span>
-                    <span className="font-body text-sm" style={{ color: 'var(--text-muted)' }}>
+                    <span className="font-body text-xs sm:text-sm max-w-[9rem] sm:max-w-none leading-snug" style={{ color: 'var(--text-muted)' }}>
                       {stat.label}
                     </span>
                   </div>
@@ -422,26 +445,42 @@ export default function Home() {
       {/* ===== SECTION PRÉSENTATION ===== */}
 
       {/* --- Pourquoi nous choisir --- */}
-      <section className="py-20" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <section className="py-16 sm:py-20" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
-            style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
-            <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
-              ★ Notre différence
-            </span>
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'fr' ? 'Pourquoi choisir Providence Academy ?' : 'Why choose Providence Academy?'}
-          </h2>
-          <p className="font-body text-lg mb-4" style={{ color: 'var(--text-secondary)' }}>
-            {locale === 'fr'
-              ? "Une école conçue pour les Malgaches ambitieux qui veulent maîtriser l'anglais américain."
-              : 'A school designed for ambitious Malagasy people who want to master American English.'}
-          </p>
-          <div className="w-10 h-0.5 mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
+              style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
+              <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
+                ★ Notre différence
+              </span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'fr' ? 'Pourquoi choisir Providence Academy ?' : 'Why choose Providence Academy?'}
+            </h2>
+            <p className="font-body text-base sm:text-lg mb-4 max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'fr'
+                ? "Une école conçue pour les Malgaches ambitieux qui veulent maîtriser l'anglais américain."
+                : 'A school designed for ambitious Malagasy people who want to master American English.'}
+            </p>
+            <div className="w-10 h-0.5 mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <motion.div
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.12 }}
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: 0.1, delayChildren: 0.08 } },
+            }}
+          >
             {[
               {
                 icon: '📚',
@@ -466,11 +505,12 @@ export default function Home() {
             ].map((item, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="rounded-2xl p-6"
+                variants={{
+                  hidden: { opacity: 0, y: 28 },
+                  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+                }}
+                whileTap={{ scale: 0.99 }}
+                className="rounded-2xl p-5 sm:p-6"
                 style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}
               >
                 <div className="text-2xl mb-4">{item.icon}</div>
@@ -478,7 +518,7 @@ export default function Home() {
                 <p className="font-body text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{item.desc}</p>
               </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -491,60 +531,97 @@ export default function Home() {
       />
 
       {/* --- Comment ça marche (Carousel) --- */}
-      <section className="py-20" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+      <section className="py-16 sm:py-20" style={{ backgroundColor: 'var(--bg-secondary)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
-            style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
-            <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
-              ★ {locale === 'fr' ? 'Notre méthode' : 'Our method'}
-            </span>
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'fr' ? 'Comment ça marche ?' : 'How does it work?'}
-          </h2>
-          <p className="font-body text-lg mb-4" style={{ color: 'var(--text-secondary)' }}>
-            {locale === 'fr' ? 'Un parcours structuré en 4 étapes.' : 'A structured 4-step journey.'}
-          </p>
-          <div className="w-10 h-0.5 mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
+              style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
+              <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
+                ★ {locale === 'fr' ? 'Notre méthode' : 'Our method'}
+              </span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'fr' ? 'Comment ça marche ?' : 'How does it work?'}
+            </h2>
+            <p className="font-body text-base sm:text-lg mb-4" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'fr' ? 'Un parcours structuré en 4 étapes.' : 'A structured 4-step journey.'}
+            </p>
+            <div className="w-10 h-0.5 mb-8 sm:mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          </motion.div>
 
-          <HowItWorksCarousel locale={locale} />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.55, delay: 0.05 }}
+          >
+            <HowItWorksCarousel locale={locale} />
+          </motion.div>
         </div>
       </section>
 
       {/* --- Stats --- */}
-      <section className="py-16" style={{ backgroundColor: 'var(--bg-primary)' }}>
+      <section className="py-12 sm:py-16" style={{ backgroundColor: 'var(--bg-primary)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-3 divide-x rounded-2xl overflow-hidden"
-            style={{ border: '1px solid var(--border)' }}>
+          <motion.div
+            className="grid grid-cols-3 rounded-2xl overflow-hidden divide-x"
+            style={{ border: '1px solid var(--border)' }}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.35 }}
+            variants={{
+              hidden: {},
+              show: { transition: { staggerChildren: 0.12, delayChildren: 0.05 } },
+            }}
+          >
             {[
               { value: '500+', label: locale === 'fr' ? 'Apprenants formés' : 'Students trained' },
               { value: '4.9', label: locale === 'fr' ? 'Note moyenne / 5' : 'Average rating / 5' },
               { value: '92%', label: locale === 'fr' ? 'Taux de réussite' : 'Pass rate' },
             ].map((s, i) => (
-              <div key={i} className="py-8 text-center" style={{ backgroundColor: 'var(--bg-card)' }}>
-                <span className="font-display text-3xl font-bold block" style={{ color: 'var(--gold)' }}>{s.value}</span>
-                <span className="font-body text-sm mt-1 block" style={{ color: 'var(--text-muted)' }}>{s.label}</span>
-              </div>
+              <motion.div
+                key={i}
+                variants={{
+                  hidden: { opacity: 0, y: 16 },
+                  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+                }}
+                className="py-6 sm:py-8 text-center px-1 sm:px-2" style={{ backgroundColor: 'var(--bg-card)' }}
+              >
+                <span className="font-display text-xl sm:text-3xl font-bold block" style={{ color: 'var(--gold)' }}>{s.value}</span>
+                <span className="font-body text-[10px] sm:text-xs md:text-sm mt-1 block leading-tight" style={{ color: 'var(--text-muted)' }}>{s.label}</span>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* --- Équipe --- */}
-      <section className="py-20" style={{ backgroundColor: 'var(--bg-secondary)' }}>
+      <section className="py-16 sm:py-20" style={{ backgroundColor: 'var(--bg-secondary)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
-            style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
-            <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
-              ★ {locale === 'fr' ? 'Notre équipe' : 'Our team'}
-            </span>
-          </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'fr' ? 'Des formateurs certifiés' : 'Certified trainers'}
-          </h2>
-          <div className="w-10 h-0.5 mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-4"
+              style={{ backgroundColor: 'rgba(173,145,45,0.1)', border: '1px solid var(--border)' }}>
+              <span className="text-xs font-medium font-body uppercase tracking-widest" style={{ color: 'var(--gold)' }}>
+                ★ {locale === 'fr' ? 'Notre équipe' : 'Our team'}
+              </span>
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'fr' ? 'Des formateurs certifiés' : 'Certified trainers'}
+            </h2>
+            <div className="w-10 h-0.5 mb-8 sm:mb-10" style={{ backgroundColor: 'var(--gold)' }} />
+          </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
             {[
               { initials: 'JM', name: 'James Mitchell', role: locale === 'fr' ? 'Anglais des affaires' : 'Business English', flag: '🇺🇸', color: 'var(--navy)' },
               { initials: 'SR', name: 'Sarah Reynolds', role: 'IELTS / TOEFL', flag: '🇬🇧', color: 'var(--gold)' },
@@ -553,11 +630,12 @@ export default function Home() {
             ].map((m, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="rounded-2xl p-6 text-center"
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                whileTap={{ scale: 0.98 }}
+                className="rounded-2xl p-5 sm:p-6 text-center"
                 style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)' }}
               >
                 <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center text-white font-bold text-sm"
@@ -574,24 +652,31 @@ export default function Home() {
       </section>
 
       {/* --- CTA Final --- */}
-      <section className="py-16" style={{ backgroundColor: 'var(--bg-primary)' }}>
-        <div className="max-w-2xl mx-auto px-4 text-center">
-          <h2 className="font-display text-3xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
-            {locale === 'fr' ? 'Prêt à commencer ?' : 'Ready to start?'}
-          </h2>
-          <p className="font-body text-lg mb-8" style={{ color: 'var(--text-secondary)' }}>
-            {locale === 'fr'
-              ? 'Testez votre niveau gratuitement et rejoignez la prochaine session.'
-              : 'Test your level for free and join the next session.'}
-          </p>
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => scrollTo('#contact')}
-            className="btn-gold px-8 py-4 rounded-2xl text-base font-semibold font-body text-white"
+      <section className="py-14 sm:py-16 pb-[max(2rem,env(safe-area-inset-bottom))]" style={{ backgroundColor: 'var(--bg-primary)' }}>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 text-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            {locale === 'fr' ? 'Tester mon niveau gratuitement' : 'Test my level for free'} →
-          </motion.button>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold mb-3" style={{ color: 'var(--text-primary)' }}>
+              {locale === 'fr' ? 'Prêt à commencer ?' : 'Ready to start?'}
+            </h2>
+            <p className="font-body text-base sm:text-lg mb-8" style={{ color: 'var(--text-secondary)' }}>
+              {locale === 'fr'
+                ? 'Testez votre niveau gratuitement et rejoignez la prochaine session.'
+                : 'Test your level for free and join the next session.'}
+            </p>
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => scrollTo('#contact')}
+              className="btn-gold w-full sm:w-auto min-h-[48px] px-8 py-4 rounded-2xl text-base font-semibold font-body text-white touch-manipulation"
+            >
+              {locale === 'fr' ? 'Tester mon niveau gratuitement' : 'Test my level for free'} →
+            </motion.button>
+          </motion.div>
         </div>
       </section>
 
